@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Port Scanner — Scan weighbridge tickets and log to Google Sheets">
+  <meta name="theme-color" content="#0a1628">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Port Scanner</title>
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📷</text></svg>">
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/tesseract.js@v4/dist/tesseract.min.js"></script>
+  <style>
+    /*  ═══════════════════════════════════════════
+    PORT SCANNER V2 — Premium Mobile-First CSS
+    ═══════════════════════════════════════════ */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0a1628;
+      --bg-glass: rgba(10, 22, 40, .88);
+      --card: #1e2d45;
+      --card-hover: #253a56;
+      --card-border: rgba(148, 163, 184, .08);
+      --primary: #f97316;
+      --primary-dk: #ea580c;
+      --primary-glow: rgba(249, 115, 22, .25);
+      --success: #22c55e;
+      --success-dk: #16a34a;
+      --success-glow: rgba(34, 197, 94, .18);
+      --error: #ef4444;
+      --warning: #d97706;
+      --text: #ffffff;
+      --text-dim: #94a3b8;
+      --text-muted: #64748b;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --ease: cubic-bezier(.4, 0, .2, 1);
+    }
+
+    html,
+    body,
+    #root {
+      height: 100%;
+      width: 100%;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--text-muted);
+      border-radius: 4px;
+    }
+
+    /* ─── Screen transitions ─── */
+    .screen {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      animation: screenIn .4s var(--ease) both;
+    }
+
+    @keyframes screenIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ─── Top bar ─── */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, var(--primary) 0%, #fbbf24 50%, var(--primary) 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 3s linear infinite;
+    }
+
+    @keyframes shimmer {
+      to {
+        background-position: 200% center;
+      }
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 20px;
+      cursor: pointer;
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      transition: all .2s var(--ease);
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, .06);
+      color: var(--text);
+    }
+
+    .icon-btn:active {
+      transform: scale(.9);
+    }
+
+    /* ─── Buttons ─── */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 58px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s var(--ease);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(rgba(255, 255, 255, .15), transparent);
+      pointer-events: none;
+    }
+
+    .btn:active {
+      transform: scale(.97);
+    }
+
+    .btn:disabled {
+      opacity: .4;
+      pointer-events: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dk));
+      color: #fff;
+      box-shadow: 0 6px 24px var(--primary-glow);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--success), var(--success-dk));
+      color: #fff;
+      box-shadow: 0 6px 24px var(--success-glow);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, .04);
+      border: 1.5px solid rgba(148, 163, 184, .2);
+      color: var(--text-dim);
+      min-height: 48px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .btn-outline::after {
+      display: none;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--text-dim);
+      color: var(--text);
+      background: rgba(255, 255, 255, .06);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      font-size: 14px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* ─── Camera ─── */
+    .camera-wrap {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      overflow: hidden;
+    }
+
+    .camera-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .camera-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .scan-frame {
+      width: 88%;
+      max-width: 380px;
+      aspect-ratio: 1.55;
+      border: 2px solid rgba(255, 255, 255, .5);
+      border-radius: 18px;
+      box-shadow: 0 0 0 5000px rgba(0, 0, 0, .5),
+        inset 0 0 30px rgba(249, 115, 22, .08);
+      position: relative;
+    }
+
+    /* Corner markers */
+    .scan-frame .corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: var(--primary);
+      border-style: solid;
+    }
+
+    .scan-frame .corner.tl {
+      top: -2px;
+      left: -2px;
+      border-width: 3px 0 0 3px;
+      border-radius: 8px 0 0 0;
+    }
+
+    .scan-frame .corner.tr {
+      top: -2px;
+      right: -2px;
+      border-width: 3px 3px 0 0;
+      border-radius: 0 8px 0 0;
+    }
+
+    .scan-frame .corner.bl {
+      bottom: -2px;
+      left: -2px;
+      border-width: 0 0 3px 3px;
+      border-radius: 0 0 0 8px;
+    }
+
+    .scan-frame .corner.br {
+      bottom: -2px;
+      right: -2px;
+      border-width: 0 3px 3px 0;
+      border-radius: 0 0 8px 0;
+    }
+
+    /* Scan line */
+    .scan-frame::before {
+      content: '';
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--primary), transparent);
+      box-shadow: 0 0 16px var(--primary), 0 0 40px rgba(249, 115, 22, .3);
+      border-radius: 2px;
+      animation: scanPulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes scanPulse {
+
+      0%,
+      100% {
+        top: 10px;
+        opacity: .5;
+      }
+
+      50% {
+        top: calc(100% - 12px);
+        opacity: 1;
+      }
+    }
+
+    .scan-hint {
+      position: absolute;
+      bottom: -36px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, .6);
+      letter-spacing: .5px;
+    }
+
+    /* ─── Bottom actions ─── */
+    .bottom-actions {
+      padding: 14px 16px 20px;
+      background: var(--bg);
+    }
+
+    /* ─── History strip ─── */
+    .history-strip {
+      padding: 6px 16px 16px;
+    }
+
+    .history-header {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .history-header::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--card-border), transparent);
+    }
+
+    .history-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      margin-bottom: 6px;
+      border-left: 3px solid var(--primary);
+      transition: all .2s var(--ease);
+    }
+
+    .history-card:active {
+      transform: scale(.98);
+      background: var(--card-hover);
+    }
+
+    .hc-plate {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary);
+      min-width: 88px;
+      font-family: 'Courier New', monospace;
+    }
+
+    .hc-time {
+      font-size: 13px;
+      color: var(--text-dim);
+      font-family: monospace;
+    }
+
+    .hc-co {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-left: auto;
+      max-width: 120px;
+      text-align: right;
+    }
+
+    /* ─── Scanning ─── */
+    .scanning-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      gap: 28px;
+    }
+
+    .progress-ring {
+      width: 130px;
+      height: 130px;
+      position: relative;
+    }
+
+    .progress-ring svg {
+      transform: rotate(-90deg);
+      filter: drop-shadow(0 0 12px var(--primary-glow));
+    }
+
+    .progress-ring circle {
+      fill: none;
+      stroke-width: 5;
+      stroke-linecap: round;
+    }
+
+    .progress-ring .bg {
+      stroke: var(--card);
+    }
+
+    .progress-ring .fg {
+      stroke: var(--primary);
+      transition: stroke-dashoffset .3s var(--ease);
+    }
+
+    .progress-pct {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 800;
+      font-family: monospace;
+    }
+
+    .scanning-label {
+      font-size: 15px;
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .scanning-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      max-width: 260px;
+    }
+
+    /* ─── Form ─── */
+    .form-wrap {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      padding-bottom: 24px;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 22px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .badge-date {
+      background: rgba(249, 115, 22, .12);
+      color: var(--primary);
+      border: 1px solid rgba(249, 115, 22, .2);
+    }
+
+    .badge-co {
+      background: rgba(34, 197, 94, .1);
+      color: var(--success);
+      border: 1px solid rgba(34, 197, 94, .15);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .field-input {
+      min-height: 54px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(148, 163, 184, .12);
+      background: var(--card);
+      color: var(--text);
+      padding: 0 14px;
+      font-size: 17px;
+      font-weight: 500;
+      transition: all .25s var(--ease);
+      outline: none;
+      width: 100%;
+    }
+
+    .field-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow), 0 4px 20px rgba(0, 0, 0, .3);
+    }
+
+    .field-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* Matricule dropdown */
+    .mat-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 20;
+      background: var(--card);
+      border: 1px solid rgba(148, 163, 184, .12);
+      border-radius: var(--radius-sm);
+      max-height: 220px;
+      overflow-y: auto;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .5);
+      animation: dropIn .2s var(--ease) both;
+    }
+
+    @keyframes dropIn {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+    }
+
+    .mat-dropdown .dd-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--card-border);
+      color: var(--text);
+      font-size: 15px;
+      cursor: pointer;
+      transition: background .15s;
+    }
+
+    .mat-dropdown .dd-item:last-child {
+      border-bottom: none;
+    }
+
+    .mat-dropdown .dd-item:hover,
+    .mat-dropdown .dd-item.active {
+      background: rgba(249, 115, 22, .1);
+    }
+
+    .mat-dropdown .dd-item .dd-co {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .mat-dropdown .dd-item.active .dd-co {
+      color: var(--primary);
+    }
+
+    .form-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 14px;
+    }
+
+    /* ─── Success ─── */
+    .success-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      gap: 24px;
+    }
+
+    .check-ring {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--success), var(--success-dk));
+      display: grid;
+      place-items: center;
+      animation: ringPop .5s cubic-bezier(.34, 1.56, .64, 1) both;
+      box-shadow: 0 0 50px var(--success-glow), 0 0 100px rgba(34, 197, 94, .1);
+    }
+
+    @keyframes ringPop {
+      from {
+        transform: scale(0) rotate(-45deg);
+      }
+
+      to {
+        transform: scale(1) rotate(0);
+      }
+    }
+
+    .check-ring svg {
+      width: 48px;
+      height: 48px;
+      stroke: #fff;
+      stroke-width: 3;
+      fill: none;
+      stroke-dasharray: 60;
+      stroke-dashoffset: 60;
+      animation: drawTick .4s .35s ease forwards;
+    }
+
+    @keyframes drawTick {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .summary-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      border: 1px solid var(--card-border);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 16px;
+    }
+
+    .summary-card .sl {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      align-self: center;
+    }
+
+    .summary-card .sv {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    /* ─── PIN Screen ─── */
+    .pin-screen {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      gap: 28px;
+      animation: screenIn .5s var(--ease) both;
+    }
+
+    .pin-logo {
+      width: 80px;
+      height: 80px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dk));
+      display: grid;
+      place-items: center;
+      font-size: 36px;
+      box-shadow: 0 8px 32px var(--primary-glow);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    .pin-title {
+      font-size: 22px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .pin-sub {
+      font-size: 14px;
+      color: var(--text-dim);
+      text-align: center;
+      max-width: 280px;
+    }
+
+    .pin-input-wrap {
+      width: 100%;
+      max-width: 300px;
+      position: relative;
+    }
+
+    .pin-input {
+      width: 100%;
+      min-height: 58px;
+      border-radius: var(--radius);
+      border: 2px solid rgba(148, 163, 184, .15);
+      background: var(--card);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 4px;
+      outline: none;
+      transition: all .25s var(--ease);
+    }
+
+    .pin-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-glow);
+    }
+
+    .pin-input::placeholder {
+      letter-spacing: 2px;
+      font-weight: 400;
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    .pin-error {
+      color: var(--error);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      animation: shake .4s ease;
+    }
+
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      25% {
+        transform: translateX(-8px);
+      }
+
+      75% {
+        transform: translateX(8px);
+      }
+    }
+
+    /* ─── PIN change drawer ─── */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .6);
+      z-index: 50;
+      animation: fadeOv .2s ease both;
+    }
+
+    @keyframes fadeOv {
+      from {
+        opacity: 0;
+      }
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(360px, 90vw);
+      z-index: 51;
+      background: var(--bg);
+      border-left: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      animation: slideR .3s var(--ease) both;
+    }
+
+    @keyframes slideR {
+      from {
+        transform: translateX(100%);
+      }
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .drawer-header h2 {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .drawer-body {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    .pin-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--card);
+    }
+
+    .pin-status.ok {
+      color: var(--success);
+    }
+
+    /* ─── Toasts ─── */
+    .toast-container {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      pointer-events: auto;
+      animation: toastIn .3s var(--ease) both;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .4);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @keyframes toastIn {
+      from {
+        transform: translateY(-24px) scale(.95);
+        opacity: 0;
+      }
+    }
+
+    .toast.exiting {
+      animation: toastOut .25s var(--ease) both;
+    }
+
+    @keyframes toastOut {
+      to {
+        transform: translateY(-24px) scale(.95);
+        opacity: 0;
+      }
+    }
+
+    .toast-error {
+      background: linear-gradient(135deg, var(--error), #dc2626);
+      color: #fff;
+    }
+
+    .toast-warning {
+      background: linear-gradient(135deg, var(--warning), #b45309);
+      color: #fff;
+    }
+
+    .toast-success {
+      background: linear-gradient(135deg, var(--success), var(--success-dk));
+      color: #fff;
+    }
+
+    /* ─── Camera error ─── */
+    .camera-error {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 32px;
+      text-align: center;
+    }
+
+    .camera-error .err-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, .12);
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+    }
+
+    .camera-error p {
+      color: var(--text-dim);
+      font-size: 14px;
+      max-width: 280px;
+      line-height: 1.5;
+    }
+
+    /* ─── Misc ─── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--card-border), transparent);
+      margin: 4px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+  <canvas id="capture-canvas" style="display:none"></canvas>
+  <canvas id="preprocess-canvas" style="display:none"></canvas>
+  <script type="text/babel">
+    // ════════════════════════════════════════════════════════════
+    //  PORT SCANNER V2 — React App
+    // ════════════════════════════════════════════════════════════
+    const { useState, useEffect, useRef, useCallback, useMemo } = React;
+
+    // ───── CONFIG ─────
+    // ⚠️ PASTE YOUR DEPLOYED APPS SCRIPT WEB APP URL HERE:
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzgDZygpQ3ojcyN_cSTq63xUdAyI76FA3Pwg1X0WJIggfZHz3J7OpvC7FALrJDm97Go/exec";
+
+    const MATRICULE_COMPANY = {
+      "17411B59": "SAZRIT",
+      "17140B59": "SAZRIT",
+      "48201W1": "SERVICAM",
+      "48116W1": "SERVICAM",
+      "48197W1": "SERVICAM",
+      "17656A68": "AKRITE TRANS",
+      "20704A68": "AKRITE TRANS",
+      "19075A68": "AKRITE TRANS",
+      "31267A68": "AKRITE TRANS",
+      "27065A68": "AKRITE TRANS",
+      "32559A54": "SOCIETE SMIMI TRANS",
+      "31102A54": "SOCIETE SMIMI TRANS",
+      "45783A11": "SOCIETE SMIMI TRANS",
+      "42771A54": "SMII TRANS",
+      "34887A68": "FOUM AGADIR TRANS SARL",
+      "27695A68": "FOUM AGADIR TRANS SARL"
+    };
+    const MATRICULE_LIST = Object.keys(MATRICULE_COMPANY);
+
+    // ───── HELPERS ─────
+    const todayStr = () => {
+      const d = new Date();
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    };
+    const nowTime = () => {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    };
+    const getHistory = () => { try { return JSON.parse(localStorage.getItem("scan_history") || "[]"); } catch { return []; } };
+    const saveHistory = (entry) => {
+      const h = getHistory(); h.unshift(entry);
+      if (h.length > 20) h.length = 20;
+      localStorage.setItem("scan_history", JSON.stringify(h));
+    };
+
+    // ───── LEVENSHTEIN ─────
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      return dp[m][n];
+    }
+
+    // ───── IMAGE PREPROCESSING ─────
+    function preprocessImage(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.getElementById("preprocess-canvas");
+          const w = img.width, h = img.height;
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext("2d");
+
+          // Draw original
+          ctx.drawImage(img, 0, 0);
+          const imageData = ctx.getImageData(0, 0, w, h);
+          const data = imageData.data;
+
+          for (let i = 0; i < data.length; i += 4) {
+            // Grayscale
+            const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+
+            // Contrast boost (1.8x)
+            let val = ((gray - 128) * 1.8) + 128;
+
+            // Threshold binarize
+            val = val > 140 ? 255 : 0;
+
+            data[i] = data[i + 1] = data[i + 2] = val;
+          }
+
+          ctx.putImageData(imageData, 0, 0);
+          resolve(canvas.toDataURL("image/png"));
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    // ───── OCR CHAR FIXES ─────
+    function fixOcrChars(text) {
+      // Common OCR misreads
+      return text
+        .replace(/[oO](?=\d)/g, '0')  // O before digit → 0
+        .replace(/(?<=\d)[oO]/g, '0')  // O after digit → 0
+        .replace(/[lI|](?=\d)/g, '1')  // l/I/| before digit → 1
+        .replace(/(?<=\d)[lI|]/g, '1') // l/I/| after digit → 1
+        .replace(/[S$](?=\d)/g, '5')   // S/$ before digit → 5
+        .replace(/(?<=\d)[S$]/g, '5'); // S/$ after digit → 5
+    }
+
+    // ───── OCR EXTRACTION ─────
+    function extractFields(rawText) {
+      const text = fixOcrChars(rawText);
+      const upper = text.toUpperCase();
+      const lines = upper.split(/\n/);
+
+      // 1. MATRICULE — exact match first, then fuzzy
+      let matricule = "";
+      for (const m of MATRICULE_LIST) {
+        if (upper.includes(m)) { matricule = m; break; }
+      }
+      if (!matricule) {
+        const tokens = upper.match(/[A-Z0-9]{4,10}/g) || [];
+        let bestDist = 2, best = "";
+        for (const tok of tokens) {
+          for (const m of MATRICULE_LIST) {
+            const d = levenshtein(tok, m);
+            if (d <= 1 && d < bestDist) { bestDist = d; best = m; }
+          }
+        }
+        matricule = best;
+      }
+
+      // 2. POIDS ENTRÉE (tare/vide/entrée) — use comma format
+      let poidsEntree = "";
+      const entreeKw = /tare|entr[eé]e?|vide|poids\s*entr/i;
+      for (const line of lines) {
+        if (entreeKw.test(line)) {
+          const nums = line.match(/\d+[.,]\d+/g);
+          if (nums) { poidsEntree = nums[nums.length - 1].replace(".", ","); break; }
+        }
+      }
+      // Fallback: search all lines for number near tare keyword within 2 lines
+      if (!poidsEntree) {
+        for (let i = 0; i < lines.length; i++) {
+          if (entreeKw.test(lines[i])) {
+            for (let j = Math.max(0, i - 1); j <= Math.min(lines.length - 1, i + 1); j++) {
+              const nums = lines[j].match(/\d+[.,]\d+/g);
+              if (nums) { poidsEntree = nums[nums.length - 1].replace(".", ","); break; }
+            }
+            if (poidsEntree) break;
+          }
+        }
+      }
+
+      // 3. POIDS SORTIE (brut/sortie/chargé)
+      let poidsSortie = "";
+      const sortieKw = /brut|sortie|charg[eé]|poids\s*sort/i;
+      for (const line of lines) {
+        if (sortieKw.test(line)) {
+          const nums = line.match(/\d+[.,]\d+/g);
+          if (nums) { poidsSortie = nums[nums.length - 1].replace(".", ","); break; }
+        }
+      }
+      if (!poidsSortie) {
+        for (let i = 0; i < lines.length; i++) {
+          if (sortieKw.test(lines[i])) {
+            for (let j = Math.max(0, i - 1); j <= Math.min(lines.length - 1, i + 1); j++) {
+              const nums = lines[j].match(/\d+[.,]\d+/g);
+              if (nums) { poidsSortie = nums[nums.length - 1].replace(".", ","); break; }
+            }
+            if (poidsSortie) break;
+          }
+        }
+      }
+
+      // 4. HEURE
+      let heure = "";
+      const timeMatch = text.match(/\d{1,2}:\d{2}/);
+      if (timeMatch) heure = timeMatch[0];
+
+      return { matricule, poidsEntree, poidsSortie, heure };
+    }
+
+    // ════════════════════════════════════════
+    //  TOASTS
+    // ════════════════════════════════════════
+    function ToastContainer({ toasts }) {
+      return (
+        <div className="toast-container">
+          {toasts.map(t => (
+            <div key={t.id} className={`toast toast-${t.type}${t.exiting ? ' exiting' : ''}`}>{t.msg}</div>
+          ))}
+        </div>
+      );
+    }
+    function useToasts() {
+      const [toasts, setToasts] = useState([]);
+      const idRef = useRef(0);
+      const add = useCallback((msg, type = "error") => {
+        const id = ++idRef.current;
+        setToasts(p => [...p, { id, msg, type, exiting: false }]);
+        setTimeout(() => {
+          setToasts(p => p.map(t => t.id === id ? { ...t, exiting: true } : t));
+          setTimeout(() => setToasts(p => p.filter(t => t.id !== id)), 250);
+        }, 3000);
+      }, []);
+      return { toasts, add };
+    }
+
+    // ════════════════════════════════════════
+    //  PIN SCREEN
+    // ════════════════════════════════════════
+    function PinScreen({ onUnlock }) {
+      const [pin, setPin] = useState("");
+      const [error, setError] = useState("");
+      const [loading, setLoading] = useState(false);
+
+      const handleSubmit = async () => {
+        if (!pin.trim()) { setError("Entrez le code d'accès"); return; }
+
+        if (APPS_SCRIPT_URL.includes("PASTE_YOUR")) {
+          setError("L'URL du serveur n'est pas configurée.");
+          return;
+        }
+
+        setLoading(true); setError("");
+
+        // Validate PIN securely against Google Backend
+        try {
+          const resp = await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify({ pin: pin.trim(), validate: true, row: [] })
+          });
+
+          const text = await resp.text();
+          let result;
+          try { result = JSON.parse(text); } catch { result = null; }
+
+          if (result && result.success === false) {
+            setError("Code incorrect");
+            setLoading(false);
+            return;
+          }
+
+          // If we reach here, the server accepted it (or there was a silent CORS success)
+          localStorage.setItem("scanner_pin", pin.trim());
+          onUnlock();
+        } catch (e) {
+          setError("Erreur de connexion au serveur");
+        }
+        setLoading(false);
+      };
+
+      return (
+        <div className="pin-screen">
+          <div className="pin-logo">🔒</div>
+          <div className="pin-title">Port Scanner</div>
+          <div className="pin-sub">Entrez votre code d'accès pour continuer</div>
+          <div className="pin-input-wrap">
+            <input
+              className="pin-input"
+              type="password"
+              value={pin}
+              onChange={e => { setPin(e.target.value); setError(""); }}
+              onKeyDown={e => e.key === "Enter" && handleSubmit()}
+              placeholder="Code d'accès"
+              autoFocus
+            />
+          </div>
+          {error && <div className="pin-error">❌ {error}</div>}
+          <button className="btn btn-primary" style={{ maxWidth: 300 }} onClick={handleSubmit} disabled={loading}>
+            {loading ? "⏳ Vérification..." : "🔓 Accéder"}
+          </button>
+        </div>
+      );
+    }
+
+    // ════════════════════════════════════════
+    //  PIN DRAWER (change PIN)
+    // ════════════════════════════════════════
+    function PinDrawer({ open, onClose }) {
+      const [newPin, setNewPin] = useState("");
+      const [saved, setSaved] = useState(false);
+
+      if (!open) return null;
+      const handleSave = () => {
+        if (!newPin.trim()) return;
+        localStorage.setItem("scanner_pin", newPin.trim());
+        setSaved(true);
+        setTimeout(() => { setSaved(false); onClose(); }, 1200);
+      };
+
+      return (
+        <>
+          <div className="drawer-overlay" onClick={onClose} />
+          <div className="drawer">
+            <div className="drawer-header">
+              <h2>🔒 Sécurité</h2>
+              <button className="icon-btn" onClick={onClose}>✕</button>
+            </div>
+            <div className="drawer-body">
+              <div className="pin-status ok">🟢 Accès autorisé</div>
+              <div className="field-group">
+                <label className="field-label">Changer le code d'accès</label>
+                <input className="field-input" type="password" value={newPin}
+                  onChange={e => setNewPin(e.target.value)} placeholder="Nouveau code" />
+              </div>
+              <button className="btn btn-primary btn-sm" onClick={handleSave}>
+                {saved ? "✅ Sauvegardé !" : "💾 Sauvegarder"}
+              </button>
+              <div className="divider" />
+              <button className="btn btn-outline btn-sm" onClick={() => {
+                localStorage.removeItem("scanner_pin");
+                localStorage.removeItem("scan_history");
+                window.location.reload();
+              }}>
+                🚪 Déconnexion
+              </button>
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    // ════════════════════════════════════════
+    //  SCREEN 1 — CAMERA
+    // ════════════════════════════════════════
+    function CameraScreen({ onCapture, onOpenDrawer }) {
+      const videoRef = useRef(null);
+      const streamRef = useRef(null);
+      const [error, setError] = useState(null);
+      const [history] = useState(() => getHistory().slice(0, 3));
+
+      const startCamera = useCallback(async () => {
+        setError(null);
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } }
+          });
+          streamRef.current = stream;
+          if (videoRef.current) { videoRef.current.srcObject = stream; videoRef.current.play(); }
+        } catch (e) { setError(e.message || "Accès caméra refusé"); }
+      }, []);
+
+      useEffect(() => {
+        startCamera();
+        return () => { if (streamRef.current) streamRef.current.getTracks().forEach(t => t.stop()); };
+      }, [startCamera]);
+
+      const handleCapture = () => {
+        if (!videoRef.current) return;
+        const v = videoRef.current;
+        const c = document.getElementById("capture-canvas");
+        c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext("2d").drawImage(v, 0, 0);
+        const dataUrl = c.toDataURL("image/png");
+        if (streamRef.current) streamRef.current.getTracks().forEach(t => t.stop());
+        onCapture(dataUrl);
+      };
+
+      return (
+        <div className="screen">
+          <div className="topbar">
+            <span className="topbar-title">PORT SCANNER</span>
+            <div className="topbar-actions">
+              <button className="icon-btn" onClick={onOpenDrawer} title="Sécurité">🔒</button>
+            </div>
+          </div>
+
+          {error ? (
+            <div className="camera-error">
+              <div className="err-icon">📷</div>
+              <p style={{ fontWeight: 600, fontSize: 16, color: 'var(--text)' }}>Caméra non disponible</p>
+              <p>{error}</p>
+              <button className="btn btn-primary btn-sm" style={{ width: 'auto', padding: '0 32px' }} onClick={startCamera}>
+                🔄 Réessayer
+              </button>
+            </div>
+          ) : (
+            <div className="camera-wrap">
+              <video ref={videoRef} autoPlay playsInline muted />
+              <div className="camera-overlay">
+                <div className="scan-frame">
+                  <div className="corner tl" /><div className="corner tr" />
+                  <div className="corner bl" /><div className="corner br" />
+                  <div className="scan-hint">Placez le ticket dans le cadre</div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="bottom-actions">
+            <button className="btn btn-primary" onClick={handleCapture} disabled={!!error}>
+              📷 SCANNER LE TICKET
+            </button>
+          </div>
+
+          {history.length > 0 && (
+            <div className="history-strip">
+              <div className="history-header">Derniers scans</div>
+              {history.map((h, i) => (
+                <div className="history-card" key={i}>
+                  <span className="hc-plate">{h.matricule || "—"}</span>
+                  <span className="hc-time">{h.heure}</span>
+                  <span className="hc-co">{h.transporteur}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ════════════════════════════════════════
+    //  SCREEN 2 — SCANNING + PREPROCESSING
+    // ════════════════════════════════════════
+    function ScanningScreen({ imageData, onResult, onCancel }) {
+      const [progress, setProgress] = useState(0);
+      const [status, setStatus] = useState("Préparation de l'image...");
+      const cancelled = useRef(false);
+
+      useEffect(() => {
+        cancelled.current = false;
+
+        (async () => {
+          try {
+            // Step 1: Preprocess image
+            setStatus("Optimisation de l'image...");
+            const processed = await preprocessImage(imageData);
+            if (cancelled.current) return;
+
+            setStatus("Lecture du ticket...");
+
+            // Step 2: OCR
+            const result = await Tesseract.recognize(processed, 'fra+eng', {
+              logger: m => {
+                if (m.status === 'recognizing text') setProgress(Math.round((m.progress || 0) * 100));
+              }
+            });
+            if (cancelled.current) return;
+
+            const fields = extractFields(result.data.text);
+            onResult(fields);
+          } catch (e) {
+            if (!cancelled.current) onResult({ matricule: "", poidsEntree: "", poidsSortie: "", heure: "" });
+          }
+        })();
+
+        return () => { cancelled.current = true; };
+      }, [imageData, onResult]);
+
+      const circ = 2 * Math.PI * 54;
+      const offset = circ - (progress / 100) * circ;
+
+      return (
+        <div className="screen">
+          <div className="topbar"><span className="topbar-title">PORT SCANNER</span><div /></div>
+          <div className="scanning-wrap">
+            <div className="progress-ring">
+              <svg width="130" height="130">
+                <circle className="bg" cx="65" cy="65" r="54" />
+                <circle className="fg" cx="65" cy="65" r="54"
+                  strokeDasharray={circ} strokeDashoffset={offset} />
+              </svg>
+              <div className="progress-pct">{progress}%</div>
+            </div>
+            <div className="scanning-label">{status}</div>
+            <div className="scanning-sub">Analyse OCR en cours — gardez l'application ouverte</div>
+            <button className="btn btn-outline" style={{ width: 'auto', padding: '0 40px', maxWidth: 220 }} onClick={onCancel}>
+              Annuler
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    // ════════════════════════════════════════
+    //  SCREEN 3 — REVIEW FORM
+    // ════════════════════════════════════════
+    function ReviewScreen({ initialData, onSave, onRescan, addToast }) {
+      const [matricule, setMatricule] = useState(initialData.matricule || "");
+      const [poidsEntree, setPoidsEntree] = useState(initialData.poidsEntree || "");
+      const [poidsSortie, setPoidsSortie] = useState(initialData.poidsSortie || "");
+      const [heure, setHeure] = useState(initialData.heure || nowTime());
+      const [showDrop, setShowDrop] = useState(false);
+      const [saving, setSaving] = useState(false);
+
+      const transporteur = MATRICULE_COMPANY[matricule.toUpperCase()] || "Inconnu";
+
+      const filtered = useMemo(() => {
+        const q = matricule.toUpperCase();
+        if (!q) return MATRICULE_LIST;
+        return MATRICULE_LIST.filter(m => m.includes(q));
+      }, [matricule]);
+
+      // Normalize weight input — accept comma as decimal
+      const handleWeightInput = (setter) => (e) => {
+        let v = e.target.value.replace(/[^0-9,.\s]/g, '').replace('.', ',');
+        // Only allow one comma
+        const parts = v.split(',');
+        if (parts.length > 2) v = parts[0] + ',' + parts.slice(1).join('');
+        setter(v);
+      };
+
+      const handleSave = async () => {
+        const pin = localStorage.getItem("scanner_pin");
+        if (!pin) { addToast("⚠️ Code d'accès requis — reconnectez-vous", "warning"); return; }
+
+        if (APPS_SCRIPT_URL === "PASTE_YOUR_APPS_SCRIPT_URL_HERE") {
+          addToast("⚠️ URL Apps Script non configurée — voir le code source", "warning");
+          return;
+        }
+
+        const date = todayStr();
+        const trans = MATRICULE_COMPANY[matricule.toUpperCase()] || "Inconnu";
+        const row = [date, "", matricule, poidsEntree, poidsSortie, "", "", "", "", heure, "", trans];
+
+        setSaving(true);
+        try {
+          const resp = await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify({ pin, row })
+          });
+
+          const result = await resp.json().catch(() => null);
+
+          if (result && result.success === false) {
+            throw new Error(result.error || "Erreur inconnue");
+          }
+
+          const entry = { date, matricule, poidsEntree, poidsSortie, heure, transporteur: trans };
+          saveHistory(entry);
+          onSave(entry);
+        } catch (e) {
+          // Google Apps Script sometimes does opaque redirects, which means
+          // the response is not readable. If we get a TypeError (opaque response) we try no-cors.
+          if (e instanceof TypeError && e.message.includes('Failed to fetch')) {
+            try {
+              await fetch(APPS_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain" },
+                body: JSON.stringify({ pin, row })
+              });
+              const entry = { date: todayStr(), matricule, poidsEntree, poidsSortie, heure, transporteur: MATRICULE_COMPANY[matricule.toUpperCase()] || "Inconnu" };
+              saveHistory(entry);
+              onSave(entry);
+            } catch (e2) {
+              addToast(`❌ ${e2.message}`, "error");
+            }
+          } else {
+            addToast(`❌ ${e.message}`, "error");
+          }
+        } finally { setSaving(false); }
+      };
+
+      return (
+        <div className="screen">
+          <div className="topbar"><span className="topbar-title">PORT SCANNER</span><div /></div>
+          <div className="form-wrap">
+            <div className="badge-row">
+              <span className="badge badge-date">📅 {todayStr()}</span>
+              <span className="badge badge-co">🏢 {transporteur}</span>
+            </div>
+
+            {/* Matricule */}
+            <div className="field-group">
+              <label className="field-label">🚛 Matricule</label>
+              <input className="field-input"
+                type="text"
+                value={matricule}
+                onChange={e => { setMatricule(e.target.value.toUpperCase()); setShowDrop(true); }}
+                onFocus={() => setShowDrop(true)}
+                onBlur={() => setTimeout(() => setShowDrop(false), 200)}
+                placeholder="Ex: 20704A68"
+                autoComplete="off"
+              />
+              {showDrop && filtered.length > 0 && (
+                <div className="mat-dropdown">
+                  {filtered.map(m => (
+                    <button key={m}
+                      className={`dd-item${m === matricule ? ' active' : ''}`}
+                      onMouseDown={() => { setMatricule(m); setShowDrop(false); }}>
+                      {m}
+                      <span className="dd-co">{MATRICULE_COMPANY[m]}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Poids Entrée */}
+            <div className="field-group">
+              <label className="field-label">⚖️ Poids Entrée (t)</label>
+              <input className="field-input"
+                type="text" inputMode="decimal"
+                value={poidsEntree}
+                onChange={handleWeightInput(setPoidsEntree)}
+                placeholder="Ex: 15,16"
+              />
+            </div>
+
+            {/* Poids Sortie */}
+            <div className="field-group">
+              <label className="field-label">⚖️ Poids Sortie (t)</label>
+              <input className="field-input"
+                type="text" inputMode="decimal"
+                value={poidsSortie}
+                onChange={handleWeightInput(setPoidsSortie)}
+                placeholder="Ex: 43,76"
+              />
+            </div>
+
+            {/* Heure */}
+            <div className="field-group">
+              <label className="field-label">🕐 Heure</label>
+              <input className="field-input" type="time" value={heure}
+                onChange={e => setHeure(e.target.value)} />
+            </div>
+
+            <div className="form-buttons">
+              <button className="btn btn-success" onClick={handleSave} disabled={saving}>
+                {saving ? '⏳ Enregistrement...' : '✅ CONFIRMER & ENREGISTRER'}
+              </button>
+              <button className="btn btn-outline" onClick={onRescan}>🔄 Rescanner</button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ════════════════════════════════════════
+    //  SCREEN 4 — SUCCESS
+    // ════════════════════════════════════════
+    function SuccessScreen({ data, onNew }) {
+      useEffect(() => { const t = setTimeout(onNew, 3500); return () => clearTimeout(t); }, [onNew]);
+
+      return (
+        <div className="screen">
+          <div className="topbar"><span className="topbar-title">PORT SCANNER</span><div /></div>
+          <div className="success-wrap">
+            <div className="check-ring">
+              <svg viewBox="0 0 40 40">
+                <polyline points="10,22 18,30 32,12" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <div style={{ fontSize: 20, fontWeight: 800, textAlign: 'center' }}>Enregistré avec succès !</div>
+            <div className="summary-card">
+              <span className="sl">Date</span><span className="sv">{data.date}</span>
+              <span className="sl">Matricule</span><span className="sv" style={{ color: 'var(--primary)' }}>{data.matricule || "—"}</span>
+              <span className="sl">P. Entrée</span><span className="sv">{data.poidsEntree || "—"} t</span>
+              <span className="sl">P. Sortie</span><span className="sv">{data.poidsSortie || "—"} t</span>
+              <span className="sl">Heure</span><span className="sv">{data.heure}</span>
+              <span className="sl">Transporteur</span><span className="sv" style={{ color: 'var(--success)' }}>{data.transporteur}</span>
+            </div>
+            <button className="btn btn-primary" style={{ maxWidth: 300 }} onClick={onNew}>
+              📷 Nouveau Scan
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    // ════════════════════════════════════════
+    //  APP ROOT
+    // ════════════════════════════════════════
+    function App() {
+      const [authed, setAuthed] = useState(() => !!localStorage.getItem("scanner_pin"));
+      const [screen, setScreen] = useState("camera");
+      const [imageData, setImageData] = useState(null);
+      const [ocrData, setOcrData] = useState({});
+      const [successData, setSuccessData] = useState({});
+      const [drawerOpen, setDrawerOpen] = useState(false);
+      const { toasts, add } = useToasts();
+
+      const handleCapture = useCallback(d => { setImageData(d); setScreen("scanning"); }, []);
+      const handleOcr = useCallback(f => { setOcrData(f); setScreen("review"); }, []);
+      const handleSave = useCallback(e => { setSuccessData(e); setScreen("success"); }, []);
+      const reset = useCallback(() => { setImageData(null); setOcrData({}); setSuccessData({}); setScreen("camera"); }, []);
+
+      if (!authed) return <PinScreen onUnlock={() => setAuthed(true)} />;
+
+      return (
+        <>
+          <ToastContainer toasts={toasts} />
+          <PinDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+
+          {screen === "camera" && <CameraScreen onCapture={handleCapture} onOpenDrawer={() => setDrawerOpen(true)} />}
+          {screen === "scanning" && <ScanningScreen imageData={imageData} onResult={handleOcr} onCancel={reset} />}
+          {screen === "review" && <ReviewScreen initialData={ocrData} onSave={handleSave} onRescan={reset} addToast={add} />}
+          {screen === "success" && <SuccessScreen data={successData} onNew={reset} />}
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+
+</html>
